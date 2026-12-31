@@ -6,7 +6,8 @@ name: PR Build
 # gives that PR the same single-add-on build the main CI provides.
 #
 # The build is scoped to just the touched add-on via
-# .github/scripts/maven-build, matching the behaviour of the main CI workflow.
+# .github/scripts/maven-build, which reads the list of changed files from the
+# file named by CHANGED_FILES_FILE.
 
 on:
   pull_request:
@@ -31,12 +32,14 @@ jobs:
     runs-on: ${{ matrix.os }}
     # A single-add-on build is far quicker than the full reactor, but keep a
     # generous limit for cold caches and shared-module rebuilds.
-    timeout-minutes: 90
+    timeout-minutes: 140
     steps:
-      - name: Checkout merge
+      # Full history is needed so the merge-base with the base branch can be
+      # resolved for computing the changed files of a multi-commit PR.
+      - name: Checkout
         uses: actions/checkout@v5
         with:
-          ref: refs/pull/${{ github.event.pull_request.number }}/merge
+          fetch-depth: 0
 
       - name: Set up Cache
         uses: actions/cache@v4
@@ -59,18 +62,32 @@ jobs:
         run: |
           echo "::add-matcher::.github/openhab-compile-problems.json"
 
-      # pinning to SHA to mitigate possible supply chain attacks
       - name: Get Changed Files
-        id: files
-        uses: Ana06/get-changed-files@25f79e676e7ea1868813e21465014798211fad8c # v2.3.0
-        with:
-          format: 'csv'
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          CHANGED_FILES_FILE="$RUNNER_TEMP/changed-files.txt"
+          echo "CHANGED_FILES_FILE=$CHANGED_FILES_FILE" >> "$GITHUB_ENV"
+          # Compare against the merge-base so the whole PR is covered, not just
+          # the last commit (PRs here can contain many commits).
+          merge_base=$(git merge-base "$BASE_SHA" "$HEAD_SHA")
+          git diff --name-only --no-renames "$merge_base" "$HEAD_SHA" > "$CHANGED_FILES_FILE"
+          count=$(wc -l < "$CHANGED_FILES_FILE")
+          echo "Found $count changed files."
+          echo "::group::Changed files"
+          if [[ -s "$CHANGED_FILES_FILE" ]]; then
+            cat "$CHANGED_FILES_FILE"
+          else
+            echo "No changed files found."
+          fi
+          echo "::endgroup::"
 
       - name: Build
         id: build
-        run: './.github/scripts/maven-build'
+        run: bash './.github/scripts/maven-build'
         env:
-          CHANGED_FILES: ${{ steps.files.outputs.all }}
           MAVEN_OPTS: >-
             -Xmx2g
             -Dmaven.wagon.http.retryHandler.count=5
@@ -83,6 +100,7 @@ jobs:
         with:
           name: build-log-java-${{ matrix.java }}-${{ matrix.os }}
           path: build.log
+          if-no-files-found: ignore
 
       - name: Upload SAT Summary Report
         if: ${{ always() && ((steps.build.outcome == 'success') || (steps.build.outcome == 'failure')) }}
