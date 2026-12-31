@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<thing:thing-descriptions bindingId="discovergy"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns:thing="https://openhab.org/schemas/thing-description/v1.0.0"
+	xsi:schemaLocation="https://openhab.org/schemas/thing-description/v1.0.0 https://openhab.org/schemas/thing-description-1.0.0.xsd">
+
+	<bridge-type id="webservice">
+		<label>Discovergy Webservice</label>
+		<description>The Discovergy Webservice can handle smart meters.</description>
+		<config-description>
+			<parameter name="email" type="text" required="true">
+				<context>email</context>
+				<label>E-Mail</label>
+				<description>E-Mail used for the Discovergy Account.</description>
+				<default></default>
+			</parameter>
+			<parameter name="password" type="text" required="true">
+				<context>password</context>
+				<label>Password</label>
+				<description>Password used for the Discovergy Account.</description>
+				<default></default>
+			</parameter>
+			<parameter name="refresh" type="integer" required="true" min="1">
+				<label>Refresh Time</label>
+				<description>Sets the refresh time in seconds.</description>
+				<default>60</default>
+			</parameter>
+		</config-description>
+	</bridge-type>
+
+</thing:thing-descriptions>
