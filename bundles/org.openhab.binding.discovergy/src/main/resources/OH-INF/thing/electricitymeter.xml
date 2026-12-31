@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<thing:thing-descriptions bindingId="discovergy"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns:thing="https://openhab.org/schemas/thing-description/v1.0.0"
+	xsi:schemaLocation="https://openhab.org/schemas/thing-description/v1.0.0 https://openhab.org/schemas/thing-description-1.0.0.xsd">
+
+	<thing-type id="electricitymeter">
+		<supported-bridge-type-refs>
+			<bridge-type-ref id="webservice"/>
+		</supported-bridge-type-refs>
+		<label>Smart Electricity Meter</label>
+		<description>Smart electricity meter providing measurements.</description>
+		<channels>
+			<channel id="current_reading" typeId="current_reading"/>
+			<channel id="current_power" typeId="current_power"/>
+			<channel id="current_power_l1" typeId="current_power_l1"/>
+			<channel id="current_power_l2" typeId="current_power_l2"/>
+			<channel id="current_power_l3" typeId="current_power_l3"/>
+			<channel id="last_measurement" typeId="last_measurement"/>
+		</channels>
+		<config-description>
+			<parameter name="meterid" type="text" required="true">
+				<label>Smart-Meter-ID</label>
+				<description>Smart-Meter-ID of the Meter.</description>
+			</parameter>
+		</config-description>
+	</thing-type>
+	<channel-type id="current_power">
+		<item-type>Number</item-type>
+		<label>Power</label>
+		<description>Current total Power in Watts</description>
+		<state pattern="%.1f mW" readOnly="true"></state>
+	</channel-type>
+	<channel-type id="current_power_l1">
+		<item-type>Number</item-type>
+		<label>Power L1</label>
+		<description>Current Power L1 in Watts</description>
+		<state pattern="%.1f W" readOnly="true"></state>
+	</channel-type>
+	<channel-type id="current_power_l2">
+		<item-type>Number</item-type>
+		<label>Power L2</label>
+		<description>Current Power L2 in Watts</description>
+		<state pattern="%.1f W" readOnly="true"></state>
+	</channel-type>
+	<channel-type id="current_power_l3">
+		<item-type>Number</item-type>
+		<label>Power L3</label>
+		<description>Current Power L3 in Watts</description>
+		<state pattern="%.1f W" readOnly="true"></state>
+	</channel-type>
+	<channel-type id="current_reading">
+		<item-type>Number</item-type>
+		<label>Reading</label>
+		<description>Current reading on the meter in kilowatthours</description>
+		<state pattern="%.2f kWh" readOnly="true"></state>
+	</channel-type>
+	<channel-type id="last_measurement">
+		<item-type>DateTime</item-type>
+		<label>Time of measurement</label>
+		<description>Time when the measurement was done</description>
+		<state readOnly="true"/>
+	</channel-type>
+</thing:thing-descriptions>
